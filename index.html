@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CIN &amp; LLPIN Checker — FileSure</title>
+  <meta
+    name="description"
+    content="Bulk validate and decode Indian Corporate Identification Numbers (CIN) and LLP Identification Numbers (LLPIN) instantly. Built for CAs, lawyers, and compliance teams."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="https://filesure.in" class="brand" target="_blank" rel="noopener noreferrer" aria-label="FileSure">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H14l5 5v12.5A2.5 2.5 0 0 1 16.5 22h-9A2.5 2.5 0 0 1 5 19.5v-15Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="m8.75 13.75 2.2 2.2 4.3-4.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-wordmark">FileSure</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-product">CIN &amp; LLPIN Checker</span>
+      </a>
+
+      <div class="header-meta">
+        <span class="mca-pill" id="mcaPill">MCA 2026 Format Ready</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="hero">
+      <h1>Bulk CIN &amp; LLPIN Checker</h1>
+      <p class="hero-sub">
+        Paste Indian CINs (21 chars) or LLPINs (7 chars, with or without hyphen) — one per line — to validate format, decode state/ROC jurisdiction, incorporation year, listing status, and entity type instantly.
+      </p>
+    </section>
+
+    <section class="card input-card" aria-label="Input identifiers">
+      <div class="input-header">
+        <label for="identifierInput" class="input-label">Enter CINs or LLPINs</label>
+        <span class="line-counter" id="lineCountBadge" aria-live="polite">0 entries</span>
+      </div>
+
+      <textarea
+        id="identifierInput"
+        class="code-textarea"
+        rows="7"
+        spellcheck="false"
+        autocomplete="off"
+        autocapitalize="characters"
+        placeholder="Paste one CIN or LLPIN per line, e.g.&#10;L17110MH1973PLC019786&#10;U72900MH2016PTC281055&#10;AAB-5755"
+      ></textarea>
+
+      <div id="validationNotice" class="inline-notice" role="alert" hidden></div>
+
+      <div class="action-bar">
+        <div class="action-group">
+          <button type="button" id="validateBtn" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="m9 12 2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Validate &amp; Decode
+          </button>
+          <button type="button" id="loadSampleBtn" class="btn btn-secondary">
+            Load Sample Data
+          </button>
+          <button type="button" id="clearBtn" class="btn btn-ghost">
+            Clear
+          </button>
+        </div>
+        <span class="shortcut-hint" aria-hidden="true">
+          <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run
+        </span>
+      </div>
+    </section>
+
+    <section id="emptyState" class="empty-state" aria-label="Ready state">
+      <div class="empty-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M4 6h16M4 12h10M4 18h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="19" cy="12" r="2.2" stroke="currentColor" stroke-width="1.8"/>
+        </svg>
+      </div>
+      <h2>Ready to decode</h2>
+      <p>Paste a batch above or click <strong>Load Sample Data</strong> to test valid CINs, LLPINs, new 2026 ROC codes, and common formatting errors.</p>
+    </section>
+
+    <section id="resultsSection" class="results-section" hidden aria-label="Validation results">
+      <div class="summary-grid" role="region" aria-label="Summary statistics" aria-live="polite">
+        <div class="summary-card">
+          <span class="summary-label">Total Checked</span>
+          <span class="summary-value" id="statTotal">0</span>
+          <span class="summary-sub" id="statBreakdown">0 Companies · 0 LLPs</span>
+        </div>
+        <div class="summary-card summary-valid">
+          <span class="summary-label">Valid</span>
+          <span class="summary-value" id="statValid">0</span>
+          <span class="summary-sub" id="statValidPct">0% pass rate</span>
+        </div>
+        <div class="summary-card summary-invalid">
+          <span class="summary-label">Invalid</span>
+          <span class="summary-value" id="statInvalid">0</span>
+          <span class="summary-sub" id="statInvalidSub">Need review</span>
+        </div>
+      </div>
+
+      <div class="card results-card">
+        <div class="toolbar">
+          <div class="filter-tabs" id="filterTabs" role="tablist" aria-label="Filter results">
+            <button type="button" role="tab" aria-selected="true" class="tab active" data-filter="all">
+              All <span class="tab-count" id="countAll">0</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="tab" data-filter="valid">
+              Valid <span class="tab-count tab-count-valid" id="countValid">0</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="tab" data-filter="invalid">
+              Invalid <span class="tab-count tab-count-invalid" id="countInvalid">0</span>
+            </button>
+          </div>
+
+          <div class="toolbar-right">
+            <div class="search-wrap">
+              <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+                <path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <input
+                type="search"
+                id="searchInput"
+                class="search-input"
+                placeholder="Search code, state, error…"
+                aria-label="Search decoded results"
+              />
+            </div>
+
+            <button type="button" id="exportCsvBtn" class="btn btn-secondary btn-sm">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Export CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="results-table" id="resultsTable">
+            <thead>
+              <tr>
+                <th class="col-idx">#</th>
+                <th class="col-code">Identifier</th>
+                <th class="col-status">Status</th>
+                <th class="col-entity">Entity Type</th>
+                <th class="col-listing">Listing</th>
+                <th class="col-state">State / UT</th>
+                <th class="col-year">Year</th>
+                <th class="col-type">Company Type</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody"></tbody>
+          </table>
+          <div id="noMatchesState" class="no-matches" hidden>
+            No entries match the current filter or search query.
+          </div>
+        </div>
+      </div>
+
+      <p class="results-footnote">
+        <strong>Note:</strong> Format validation checks official MCA CIN (21-char) and LLPIN (7-char) structures, including legacy codes (<code>OR</code>, <code>TG</code>, <code>UR</code>), sub-state ROC codes (<code>PN</code>, <code>TZ</code>), and the 5 new ROC codes effective 16 Feb 2026 (<code>DC</code>, <code>UW</code>, <code>MR</code>, <code>ME</code>, <code>WR</code>). It runs entirely in your browser and does not verify live Active / Struck Off status on MCA21.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Built for <a href="https://filesure.in" target="_blank" rel="noopener noreferrer">FileSure</a> · 100% client-side — your data never leaves this browser.</span>
+      <span id="footerYear"></span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
